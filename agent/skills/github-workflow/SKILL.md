@@ -1,46 +1,65 @@
 ---
 name: github-workflow
-description: GitHub issue, pull request, branch, worktree, commit metadata, checks, review follow-up, and external contribution workflow. Use when creating or updating GitHub issues/PRs, preparing branches/worktrees, watching checks, or responding to reviews.
+description: Git commits, branches, worktrees, pushes, GitHub issues and pull requests, checks, and review follow-up. Use before committing, amending, rebasing, pushing, creating a branch or worktree, or creating or updating an issue or PR.
 ---
 
-# GitHub workflow
+# Git and GitHub workflow
 
-- Use `gh`; do not comment unless requested
-- For external reports about bundled components, identify whether the fix belongs upstream or in the host repository
-  before branching or opening a PR
-- Branch from `upstream/main` when available, otherwise `origin/main`; name branches
-  `{type}/{issue-number}/{issue-slug}` or `{type}/{slug}`
-- For requested new worktrees, use `https://github.com/coderabbitai/git-worktree-runner`
-- Before retiring a worktree, recheck ownership, HEAD, index and local changes at the mutation boundary. Verify the
-  actual tracked payload's content/modes against retained Git objects; earlier clean status or filesystem stats alone
-  cannot prove preservation. Preserve unexpected local changes outside disposable storage before proceeding, unless
-  their discard was explicitly authorized. Keep the requested Trash/permanent-deletion boundary.
-- Dependency clearance must record inspected scope, limits and read failures. Only explicitly optional missing paths
-  count as absent; permission/I/O failures and uninspected required scope block an absence claim.
-- Worktree ownership checks use scoped process identities, cwd and open/mapped file paths. Do not sweep process
-  environments or retain complete command lines; inspect individual launch paths only when needed. Never replace a
-  denied scoped probe with `--allow-all`/`-A` or a general-interpreter bypass. Use fixed native metadata commands for
-  the same permitted fields, or report the inspection gap.
-- Inspect the specific PR/commit file list and diff before claiming whether it changed a file
-- Read repository PR templates, title/changelog guidelines, and existing comparable PRs before drafting
-- Before editing an existing issue or PR, fetch its current title and body with `gh`; patch a saved copy minimally and
-  inspect a body-only diff that preserves human prose, artifacts, screenshots, generated blocks, checklist state, and
-  links
-- Before creating or updating a PR body, run task-specific issue/PR searches and add direct related links when found;
-  include known source issues/PRs/branches/commits even when search misses them
-- Put `close #NUMBER` before full URL references when the PR resolves an issue; close applicable open subissues
-  explicitly
-- Keep PR titles and bodies terse and concrete; omit optional filler and CI-redundant testing prose
-- When a template asks for testing or reviewer guidance, include concrete steps and expected results
-- For web UI PRs, upload `playwright-cli` screenshots to a GitHub gist and link raw gist URLs; do not commit media
-  unless requested
-- For external reports, link the report and rerun timed-out validation with sufficient timeout
-- Treat `CHANGES_REQUESTED`, `still broken`, `does not work`, and follow-up screenshots as a new bug report: inspect the
-  latest review/comment and artifact, reproduce the exact symptom, and do not rely on build/tests/CI alone
-- Watch Cataclysm-BN checks at 10-minute intervals unless inspecting a failure; do not watch checks after metadata-only
-  edits unless requested
-- For CI permission/auth failures, compare the same step on recent comparable PRs before calling it PR-specific
-- After follow-up implementation changes, replace stale cumulative PR bullets and update relevant
-  compatibility/testing/checklist details
-- After opening a PR, do not push follow-up commits or force-push unless the user explicitly asks to update the remote
-  branch
+## Commits
+
+- Atomic conventional commits, one concern each (`build` for build systems and dependencies); short specific subject;
+  body only for essential rationale as bullets; keep wrapper trailers (`Assisted-by`), add no model attribution.
+  Squash your iterations of one concern before publishing; never amend another author's commit (hook `amend_author.py`).
+- Existing changes are user-owned. When your commit touches paths with them, commit those first as a checkpoint
+  (temporarily revert only your hunks, or stash only your paths), then commit yours. Clean up your own bad edits by
+  backing up the files and removing only your hunks.
+- Never run `git restore`, `git checkout --` or `git reset --hard` on tracked files the user did not name.
+- Verify `HEAD` before amend; recheck `git log -1` before claiming a commit. Reverts name the commits and the reason.
+- Bug fix with a reproducer: commit the failing test, then make it pass. If a defective hook blocks the red commit,
+  keep the red evidence, fix only the hook, and commit both after green.
+- Every behavior a commit message claims needs a test in that commit. Pad Markdown table columns so they line up raw
+  (`deno fmt --ext md -`; hook `md_table.py`).
+- Long-lived branch: write a diff budget (added lines, tests and tooling included, sized to the gain or defect) into
+  its goal before the first commit, report `git diff --shortstat <base>...` at each milestone, redesign when over.
+  Put the budget in every lane brief and send over-budget results back. Keep features the branch does not need on a
+  separate branch.
+
+## Branches and pushes
+
+- Branch `{type}/{issue-number}/{slug}` or `{type}/{slug}` from `upstream/main`, else `origin/main`. Create and remove
+  worktrees with `git gtr` (`git gtr rm <branch> --delete-branch`); a lane building on local commits starts with
+  `git gtr new <branch> --from-current`. Before removing a worktree, recheck its HEAD, index and local changes at that
+  moment, compare tracked content and modes against retained Git objects, and preserve unexpected changes outside
+  disposable storage. Check ownership by the process cwd and open files of that worktree, never by sweeping all
+  process environments.
+- Force-push with `--force-with-lease` pinned to the expected remote SHA: always allowed on non-default branches; on a
+  default branch only with `git config claude.forcePushDefaultBranch true` (hook `force_push.py`).
+- Push to a default branch without asking when its remote belongs to `gh api user -q .login` or the repository sets
+  `git config claude.pushDefaultBranch true`; unpushed commits from other sessions in the range do not block it.
+- Load `personal-repo` before creating a repository or writing a personal README.
+
+## Issues and PRs
+
+- Use `gh`; never comment unless asked. For reports about a bundled component, decide upstream vs host repo first.
+- Judge whether a PR or commit changed a file from its file list and diff.
+- One PR per change a reviewer judges on its own; fixes of one defect or changes of one kind share a PR. Before opening
+  more than 3 PRs for one goal, show the split with additions per PR (hook `stack_size.py`).
+- A stacked PR is a GitHub stack made by `gh stack link|submit`; call PRs a stack only after `gh stack view` lists
+  them, and give the `github.com/<repo>/stack/<N>` URL. Before pushing a reordered stack, retarget each open PR's base
+  first: a pushed base tip that contains an open PR's head marks it merged for good.
+- Read the PR template, title and changelog rules and comparable PRs; load `pr-writing` for titles and bodies. Search
+  related issues and PRs and link them, plus known source issues, PRs, branches and commits the search missed. Testing
+  sections give concrete steps and expected results. Before editing an issue or PR body, fetch it with `gh` and patch a
+  saved copy minimally. Put `close #N` first when the PR resolves an issue and close its open subissues. After
+  follow-up changes, replace stale PR bullets. Web UI PRs link `playwright-cli` screenshots uploaded to a gist (raw
+  URLs); commit no media unasked.
+- When asked to open or update a PR, finish and report the URL or the exact blocking command and output.
+- After opening a PR, push follow-ups only when asked. After each push, watch checks with one background
+  `gh pr checks <pr> --watch --fail-fast --interval 600`; none after metadata-only edits unless asked. For CI auth
+  failures, compare the same step on recent PRs. Rerun timed-out validation with enough timeout.
+- Authorized pushes happen before the final response, after the review gate; report the pushed range or the blocker.
+- CI, release, platform or build changes: run the real workflow (a fork counts) on the final revision, including
+  failure paths, before opening or marking a PR ready.
+- On CI failure after an intentional behavior change, check stale expectations first. Isolate Git fixture
+  subprocesses from inherited `GIT_*` variables and user config.
+- Treat `CHANGES_REQUESTED`, "still broken" and follow-up screenshots as a new bug report: reproduce the exact symptom.

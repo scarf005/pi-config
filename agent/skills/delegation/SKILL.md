@@ -28,13 +28,15 @@ description: Rules for spawning subagents, writing their briefs, orchestrating p
   and acceptance checks; preflight input paths (see a file-writing call succeed before you send the brief that
   reads it, never in the same response). A controller continuation needs its exact execution command and
   scoped permissions. Inspect enforcement before claiming a reused guard supplies quotas or deadlines.
-- Carry the global gates into every brief: `env -u WAYLAND_DISPLAY -u DISPLAY` for app launches, Cargo scripts for
-  one-off tools, `rg` instead of `grep`, `gio trash`/`tmp-rm` instead of `rm`. Inspect the child's executed commands
+- Carry the global gates into every brief: `env -u WAYLAND_DISPLAY -u DISPLAY` for app launches, the script language
+  rule in `local-environment`, `rg` instead of `grep`, `gio trash`/`tmp-rm` instead of `rm`. Inspect the child's executed commands
   before acceptance.
 - A completion notification is not acceptance: require the final answer with evidence (tool observations, actual diff
   and validation); for outward-facing results (PR text, comments, deploys), fetch the live state yourself before
   reporting it. Resume the same child for missing work; do not duplicate it in the parent.
 - Parallel children share the machine and the scratchpad: give each its own worktree and scratch file paths, let only one run the full suite at a time, and
   run the final full suite once in the parent after merging.
+- The task picks the model, never slot availability: when the Sonnet cap is full, queue the task instead of upgrading
+  it to Opus.
 - Token budget: run at most 3–4 children at once with file-disjoint scopes; after a child's task is accepted, start
   the next task in a fresh child with a short brief instead of resuming the long one.

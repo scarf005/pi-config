@@ -1,0 +1,29 @@
+---
+name: long-runs
+description: Run and wait on long jobs (test suites, builds, captures, workers, benchmarks) and stop them. Use before launching any job that may run longer than a minute, before waiting on a background job, and before killing a process.
+---
+
+# Long runs
+
+- Run each job as a transient unit, as a tracked background task:
+  `flock $XDG_RUNTIME_DIR/<group>.lock systemd-run --user --quiet --wait --collect --slice=bnwork.slice
+  --unit=<label> -p RuntimeMaxSec=<limit> -p MemoryMax=<limit> -p MemorySwapMax=0
+  -p StandardOutput=append:<log> -p StandardError=append:<log> <script>`
+- One lock file per shared resource serializes the group; the time limit excludes lock wait; the exit code is the
+  job's, 1 on timeout. The memory limit is a measured or generous bound well under the machine's RAM, so a runaway
+  job dies alone. Test data uses the smallest size that shows a missing bound, never huge sizes.
+- Use a fresh log name per run. Watch with `systemctl --user list-units '<prefix>*'` and the log; do independent work
+  meanwhile.
+- Never wait with `sleep` chains, timeout-capped polls, or name/pattern checks (`pgrep -f` matches its own shell;
+  `pgrep -x` sees other worktrees). Wait on an exact PID (`waitpid <pid>`) or output file (`inotifywait`); a waiter
+  also ends when its job exits or fails, never only on an expected output string.
+- Before fanning out a new command shape, run one minimal instance and confirm its expected output.
+- "Running" is not progress: past the expected duration, check output growth, CPU time and log lines; kill, fix and
+  requeue a stalled job at once.
+- Stop only processes you started, by the PID or unit recorded at launch; never kill by name, pattern or binary path.
+  Before reporting or accepting delegated work, stop its leftover background shells and processes.
+- Claude Code: `systemd-run`, `flock`, `systemctl`, `gio` and `gh` leave the sandbox only when the Bash call is that
+  command alone with absolute paths (no `cd`, `;`, `&&` or pipe).
+- Filter long logs to failures and the summary line before reading them.
+- Stop desktop automation on compositor timeouts or capture permission errors; investigate read-only instead of
+  retrying another backend.
