@@ -17,6 +17,9 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   2. `gamescope --backend headless -W 1920 -H 1080 -w 1920 -h 1080 -- <cmd>`.
   3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=gamescope-0 gamescopectl screenshot <path>`.
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
+- Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
+  `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
+  in-game, and check that its PID is gone before reporting.
 - Give every automated launch a private config and data profile (Cataclysm `--userdir X/ --configdir X/config/`, else
   `XDG_CONFIG_HOME`/`HOME`); a run must never read or rewrite the user's real settings.
 - When motion is what changed or what is judged (animation, gameplay, UI transitions), show it as an animation
