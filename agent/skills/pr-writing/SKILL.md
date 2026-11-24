@@ -20,7 +20,7 @@ description: Write or edit pull request templates, titles, and bodies, and exist
 - Use ordinary sentences or short bullets. No bold-label lists, decorative icons, em dashes, forced three-part lists, invented objections, sales language, or repeated closing summaries.
 - Avoid "This PR enhances...", "ensures...", "not just... but...", "key improvements", and similar framing. Name what changed and what it does.
 - When creating a template, request only information reviewers actually use. Keep prompts in HTML comments, and omit generic motivation or redundant CI checklists.
-- Before submitting, read the body once as a reviewer: delete every sentence that repeats another, says how the agent worked, or makes an unsupported claim. Keep required disclosure footers exactly once.
+- Before submitting, read the body once as a reviewer with minutes to spare: delete every sentence that does not change what that reviewer checks or decides, repeats another, says how the agent or branch history worked (dropped commits, which head was measured, SHAs the PR page already shows), or makes an unsupported claim. A brief gives facts; it never dictates sentences to add, and the writer drops dictated text that fails this check. Keep required disclosure footers exactly once.
 
 Example title and body (shape and length only; the text is from one PR):
 
