@@ -20,6 +20,20 @@ description: Launch games and GUI apps off the live desktop and capture screensh
 - Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
   `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
   in-game, and check that its PID is gone before reporting.
+- Turn a recording into a PR capture with `scripts/term-capture.py` (`--help` lists the options):
+  1. `render <cast> <gif> --start S --end E`: cut launch and menus, keep only the gameplay the PR is about.
+  2. Split the capture into one scene per player action. Write `scenes.json` with the first frame of each scene and a
+     caption in on-screen words (`enable UPS charging`). Color the result scene `red` for the bug, `green` for the fix.
+  3. `encode <gif> <webp> --scenes scenes.json`: lossless WebP with a caption bar. The last frame of each scene stays
+     on screen for 2 s, the final frame for 6 s.
+  4. View the frame of each result scene before publishing.
+  Terminal text is smaller and exact as lossless WebP. Lossy WebP blurs it and is often larger.
+- Publish captures on the fork branch `assets/<slug>`. To replace one, push a new file at the same path and keep the
+  PR body as is: its URL names the branch. GitHub's image cache can show the old file for a while.
+- Re-encode a published WebP only from its source (cast or GIF). Publish the result only if
+  `term-capture.py gate <published> <candidate> --source <src>` passes. Without a source, re-encoding a lossy file
+  only loses quality.
+- Read animation durations with Pillow only after `frame.load()`: `info["duration"]` is 0 before that.
 - Give every automated launch a private config and data profile (Cataclysm `--userdir X/ --configdir X/config/`, else
   `XDG_CONFIG_HOME`/`HOME`); a run must never read or rewrite the user's real settings.
 - When motion is what changed or what is judged (animation, gameplay, UI transitions), show it as an animation
