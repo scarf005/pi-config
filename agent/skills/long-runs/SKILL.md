@@ -18,6 +18,9 @@ description: Run and wait on long jobs (test suites, builds, captures, workers, 
   `pgrep -x` sees other worktrees). Wait on an exact PID (`waitpid <pid>`) or output file (`inotifywait`); a waiter
   also ends when its job exits or fails, never only on an expected output string.
 - Before fanning out a new command shape, run one minimal instance and confirm its expected output.
+- Before launching a job (local or CI) that may run over 10 minutes, list its steps with expected times. Run
+  independent steps at the same time (CI: one job per step, e.g. one build job per revision); keep on one machine
+  only steps whose results must share it, such as before/after timings.
 - "Running" is not progress: past the expected duration, check output growth, CPU time and log lines; kill, fix and
   requeue a stalled job at once.
 - Stop only processes you started, by the PID or unit recorded at launch; never kill by name, pattern or binary path.
