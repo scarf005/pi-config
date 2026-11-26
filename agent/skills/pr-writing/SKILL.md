@@ -21,8 +21,8 @@ one more of them: same length, same lowercase short lines, numbered lists instea
 - PRs that change gameplay, UI or game data show the behavior in Testing as an image (animated WebP for a sequence),
   hosted as a GitHub attachment or on a fork branch `assets/<slug>`.
 - Performance PRs, merged or not, show the speedup in Testing as animated WebP: a before/after game screen recording
-  for gains a player sees in game (`gui-capture`), plus bars of the measured before/after times, the median of 5
-  rounds (hook `pr_writing.py`).
+  for gains a player sees in game (`gui-capture`), one per benchmarked scene with a bar under each side, never a
+  bars-only animation. The before/after table gives the median of 5 rounds (hook `pr_writing.py`).
 - Remove empty optional sections and `N/A`. Keep required checklists and disclosure footers once.
 - Editing an existing body: save it first, patch only what the brief asks, keep human prose, checklist state, media
   and generated blocks.

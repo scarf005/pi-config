@@ -19,9 +19,9 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
 - A CI capture is the last step: first run its driver locally on a local build until the frames show the scene and
   the expected before/after gap (size the scene from the benchmark times), then push once for the timed recording.
-- A perf capture is one animated WebP per benchmarked scene plus one for the bars. Each scene shows the in-game clock
-  (give the character a watch) and a bar under each side that fills over the wait. Captions use player words, never
-  where it ran (`fork CI`).
+- A perf capture is one animated WebP per benchmarked scene, never a bars-only animation. Numbers go in the
+  table. Each scene shows the in-game clock (give the character a watch) and a bar under each side that fills over
+  the wait. Captions use player words, never where it ran (`fork CI`).
 - Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
   `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
   in-game, and check that its PID is gone before reporting.
