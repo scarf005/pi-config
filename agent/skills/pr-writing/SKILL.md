@@ -12,6 +12,8 @@ one more of them: same length, same lowercase short lines, numbered lists instea
 - Read the repository template, the diff and the validation results. Search related issues and PRs with `gh search`
   and link them; `close #N` goes first.
 - When the brief quotes the user's words, put them in the body as they are. Do not recast a goal as a problem.
+- Title: what the player or user gets, in their words, never the code mechanism; perf titles add the measured
+  speedup (`perf: make waiting faster with fire nearby (up to 10x faster)`, hook `pr_writing.py`).
 - Why: the goal or the symptom, plus the link where it was found. `fixes #N` alone when the issue states the symptom.
 - How: what changed, as short imperatives. Link one example instead of explaining how something works.
 - Testing: one CI run link, `local tests pass`, a capture with a few words naming what it shows, or numbered steps a
