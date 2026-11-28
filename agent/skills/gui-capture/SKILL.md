@@ -35,8 +35,9 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   3. `encode <gif> <webp> --scenes scenes.json`: lossless WebP with a caption bar. The last frame of each scene stays
      on screen for 2 s, the final frame for 6 s.
   4. View the frame of each result scene before publishing.
-  5. `clean <cast> <out.cast> --title T --start S --end E` with the `render` window, then upload `<out.cast>`:
-     the raw cast holds the recorded command with local paths (hook `cast_upload.py`).
+  5. `clean <cast> <out.cast> --title T --start S --end E` with the `render` window, then
+     `asciinema upload --server-url https://asciinema.org <out.cast> </dev/null`: the raw cast holds the recorded
+     command with local paths, and the game can print paths on screen (hook `cast_upload.py`).
   Terminal text is smaller and exact as lossless WebP. Lossy WebP blurs it and is often larger.
 - Publish captures on the fork branch `assets/<slug>`. To replace one, push a new file at the same path and keep the
   PR body as is: its URL names the branch. GitHub's image cache can show the old file for a while.
