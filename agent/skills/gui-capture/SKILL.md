@@ -13,7 +13,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   1. Run with `PULSE_SINK=agent_mute`. Create that one shared null sink only when it is missing
      (`pactl list short sinks | rg -q '\sagent_mute\s' || pactl load-module module-null-sink sink_name=agent_mute`)
      and never unload it: a killed run skips its cleanup, so per-run sinks pile up in the desktop's output list
-     (hook `null_sink.py`). Sound only when asked.
+     (hook `null_sink.py`). Sound only when asked. For SDL apps also set `SDL_AUDIODRIVER=dummy`: with only
+     `PULSE_SINK`, an SDL game picked PipeWire and played on the speakers.
   2. `gamescope --backend headless -W 1920 -H 1080 -w 1920 -h 1080 -- <cmd>`.
   3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=gamescope-0 gamescopectl screenshot <path>`.
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
