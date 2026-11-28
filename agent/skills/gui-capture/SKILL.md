@@ -16,7 +16,9 @@ description: Launch games and GUI apps off the live desktop and capture screensh
      (hook `null_sink.py`). Sound only when asked. For SDL apps also set `SDL_AUDIODRIVER=dummy`: with only
      `PULSE_SINK`, an SDL game picked PipeWire and played on the speakers.
   2. `gamescope --backend headless -W 1920 -H 1080 -w 1920 -h 1080 -- <cmd>`.
-  3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=gamescope-0 gamescopectl screenshot <path>`.
+  3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=<socket> gamescopectl screenshot <path>`. Read `<socket>` from the
+     run's log (`Running compositor on wayland display '<socket>'`): the user's own game may hold `gamescope-0`
+     (hook `private_profile.py`).
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
 - A CI capture is the last step: first run its driver locally on a local build until the frames show the scene and
   the expected before/after gap (size the scene from the benchmark times), then push once for the timed recording.
