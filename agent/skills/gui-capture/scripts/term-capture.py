@@ -6,7 +6,7 @@
 
 render  CAST OUT.gif [--start S] [--end E]   trim the cast (seconds) and render it with agg
 encode  IN OUT.webp [--scenes S.json]        lossless WebP; captions and holds per scene
-gate    PUBLISHED CANDIDATE [--source SRC]   exit 1 unless CANDIDATE may replace PUBLISHED
+compare PUBLISHED CANDIDATE [--source SRC]   exit 1 unless CANDIDATE may replace PUBLISHED
 
 scenes.json: [{"start": 0, "caption": "unload the bionic scanner"}, ...,
               {"start": 27, "caption": "next turn: invalid ammo error", "color": "red"}]
@@ -108,7 +108,7 @@ def worst_psnr(a, b):
     return worst
 
 
-def gate(a):
+def compare(a):
     pub, cand = frames(a.published), frames(a.candidate)
     pub_ms, cand_ms = sum(d for _, d in pub), sum(d for _, d in cand)
     pub_b, cand_b = Path(a.published).stat().st_size, Path(a.candidate).stat().st_size
@@ -149,11 +149,11 @@ def main():
     e.add_argument("--bar-height", type=int, default=34)
     e.add_argument("--font-size", type=int, default=17)
     e.set_defaults(run=encode)
-    g = sub.add_parser("gate")
+    g = sub.add_parser("compare")
     g.add_argument("published")
     g.add_argument("candidate")
     g.add_argument("--source", help="pristine GIF or WebP the published file came from")
-    g.set_defaults(run=gate)
+    g.set_defaults(run=compare)
     a = p.parse_args()
     a.run(a)
 

@@ -36,8 +36,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
 - Publish captures on the fork branch `assets/<slug>`. To replace one, push a new file at the same path and keep the
   PR body as is: its URL names the branch. GitHub's image cache can show the old file for a while.
 - Re-encode a published WebP only from its source (cast or GIF). Publish the result only if
-  `term-capture.py gate <published> <candidate> --source <src>` passes. Without a source, re-encoding a lossy file
-  only loses quality.
+  `term-capture.py compare <published> <candidate> --source <src>` passes. Without a source, re-encoding a lossy
+  file only loses quality.
 - Read animation durations with Pillow only after `frame.load()`: `info["duration"]` is 0 before that.
 - Give every automated launch a private config and data profile (Cataclysm `--userdir X/ --configdir X/config/`, else
   `XDG_CONFIG_HOME`/`HOME`); a run must never read or rewrite the user's real settings.
