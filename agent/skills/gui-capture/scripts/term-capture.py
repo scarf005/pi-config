@@ -6,6 +6,7 @@
 
 render  CAST OUT.gif [--start S] [--end E]   trim the cast (seconds) and render it with agg
 encode  IN OUT.webp [--scenes S.json]        lossless WebP; captions and holds per scene
+clean   CAST OUT.cast --title T [--start S] [--end E]   trimmed cast without local paths, for asciinema upload
 compare PUBLISHED CANDIDATE [--source SRC]   exit 1 unless CANDIDATE may replace PUBLISHED
 
 scenes.json: [{"start": 0, "caption": "unload the bionic scanner"}, ...,
@@ -38,21 +39,31 @@ def frames(path):
     return out
 
 
+def trim(a, out, header=None):
+    """Write A.cast as asciicast v2 to OUT with only the A.start..A.end window; HEADER replaces its header."""
+    # agg 1.5 reads only asciicast v2
+    subprocess.run(["asciinema", "convert", "--overwrite", "-f", "asciicast-v2", a.cast, out], check=True)
+    first, *events = Path(out).read_text().splitlines()
+    kept = [json.dumps(header(json.loads(first))) if header else first]
+    for line in events:
+        e = json.loads(line)
+        if a.end is not None and e[0] > a.end:
+            break
+        e[0] = round(max(e[0] - a.start, 0), 3)  # events before start collapse to t=0
+        kept.append(json.dumps(e))
+    Path(out).write_text("\n".join(kept) + "\n")
+
+
 def render(a):
     with tempfile.TemporaryDirectory() as tmp:
-        v2 = Path(tmp) / "v2.cast"
-        # agg 1.5 reads only asciicast v2
-        subprocess.run(["asciinema", "convert", "-f", "asciicast-v2", a.cast, str(v2)], check=True)
-        header, *events = v2.read_text().splitlines()
-        kept = [header]
-        for line in events:
-            e = json.loads(line)
-            if a.end is not None and e[0] > a.end:
-                break
-            e[0] = round(max(e[0] - a.start, 0), 3)  # events before start collapse to t=0
-            kept.append(json.dumps(e))
-        v2.write_text("\n".join(kept) + "\n")
-        subprocess.run([*AGG, str(v2), a.out], check=True, stdout=subprocess.DEVNULL)
+        v2 = str(Path(tmp) / "v2.cast")
+        trim(a, v2)
+        subprocess.run([*AGG, v2, a.out], check=True, stdout=subprocess.DEVNULL)
+
+
+def clean(a):
+    # the recorded command and env hold local paths (home, user name, session dirs)
+    trim(a, a.out, lambda h: {"version": 2, "width": h["width"], "height": h["height"], "title": a.title})
 
 
 def font(size):
@@ -140,6 +151,13 @@ def main():
     r.add_argument("--start", type=float, default=0.0)
     r.add_argument("--end", type=float)
     r.set_defaults(run=render)
+    c = sub.add_parser("clean")
+    c.add_argument("cast")
+    c.add_argument("out")
+    c.add_argument("--title", required=True)
+    c.add_argument("--start", type=float, default=0.0)
+    c.add_argument("--end", type=float)
+    c.set_defaults(run=clean)
     e = sub.add_parser("encode")
     e.add_argument("input")
     e.add_argument("out")
