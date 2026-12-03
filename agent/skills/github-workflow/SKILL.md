@@ -22,8 +22,8 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   `git commit --amend --only`. Finish a merge, cherry-pick, or revert without paths.
 - Verify `HEAD` before amend. Read `git show --stat HEAD` before claiming a commit or pushing it, and push in a later
   call. Reverts name the commits and the reason.
-- Bug fix with a reproducer: commit the failing test, then make it pass. If a defective hook blocks the red commit,
-  keep the red evidence, fix only the hook, and commit both after green.
+- Bug fix with a reproducer: see the focused test fail on the unfixed code, then make it pass. Commit the test and
+  the fix together. Split them only when really needed.
 - Every behavior a commit message claims needs a test in that commit. Pad Markdown table columns so they line up raw
   (`deno fmt --ext md -`; hook `md_table.py`).
 - Long-lived branch: write a diff budget (added lines, tests and tooling included, sized to the gain or defect) into
