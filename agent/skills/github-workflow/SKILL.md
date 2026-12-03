@@ -14,9 +14,12 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   (temporarily revert only your hunks, or stash only your paths), then commit yours. Clean up your own bad edits by
   backing up the files and removing only your hunks.
 - Never run `git restore`, `git checkout --` or `git reset --hard` on tracked files the user did not name.
+- Before each commit, check `git status --short` and `git diff --cached --name-status`. Stop if files of another person
+  are staged.
 - Commit and amend by path (`git commit [--amend] -- <paths>`), because the user or an editor can stage files at any
-  time. `git add` a new file first, and name both paths of a rename. Git commits the whole working copy of each path.
-  Amend only a message with `git commit --amend --only`. Finish a merge, cherry-pick, or revert without paths.
+  time. `git add` a new file first, and name both paths of a rename. Git commits the whole working copy of each path,
+  so check `git diff HEAD -- <paths>` for edits that are not yours. Amend only a message with
+  `git commit --amend --only`. Finish a merge, cherry-pick, or revert without paths.
 - Verify `HEAD` before amend. Read `git show --stat HEAD` before claiming a commit or pushing it, and push in a later
   call. Reverts name the commits and the reason.
 - Bug fix with a reproducer: commit the failing test, then make it pass. If a defective hook blocks the red commit,
