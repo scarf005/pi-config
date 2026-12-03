@@ -37,7 +37,8 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   disposable storage. Check ownership by the process cwd and open files of that worktree, never by sweeping all
   process environments.
 - Force-push with `--force-with-lease` pinned to the expected remote SHA: always allowed on non-default branches; on a
-  default branch only with `git config claude.forcePushDefaultBranch true` (hook `force_push.py`).
+  default branch only on a remote that `gh api user -q .login` owns, or with
+  `git config claude.forcePushDefaultBranch true` (hook `force_push.py`).
 - Push to a default branch without asking when its remote belongs to `gh api user -q .login` or the repository sets
   `git config claude.pushDefaultBranch true`; unpushed commits from other sessions in the range do not block it.
 - Load `personal-repo` before creating a repository or writing a personal README.
