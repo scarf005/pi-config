@@ -13,7 +13,9 @@ description: Run and wait on long jobs (test suites, builds, captures, workers, 
   job's, 1 on timeout. The memory limit is a measured or generous bound well under the machine's RAM, so a runaway
   job dies alone. Test data uses the smallest size that shows a missing bound, never huge sizes.
 - Use a fresh log name per run. Watch with `systemctl --user list-units '<prefix>*'` and the log; do independent work
-  meanwhile.
+  meanwhile. While a repro, bisect, or red-green unit is still queued or running, do not report a confirmed root cause
+  or fix: report only unit status, label any unrun hypothesis `unverified`, and never kill a running bisect unit to
+  rush a PR before the suspect commit is verified.
 - Never wait with `sleep` chains, timeout-capped polls, or name/pattern checks (`pgrep -f` matches its own shell;
   `pgrep -x` sees other worktrees). Wait on an exact PID (`waitpid <pid>`) or output file (`inotifywait`); a waiter
   also ends when its job exits or fails, never only on an expected output string.
