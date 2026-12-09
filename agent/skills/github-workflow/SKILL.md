@@ -66,6 +66,8 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   `gh pr checks <pr> --watch --fail-fast --interval 600`; none after metadata-only edits unless asked. For CI auth
   failures, compare the same step on recent PRs. Rerun timed-out validation with enough timeout.
 - Authorized pushes happen before the final response, after the review gate; report the pushed range or the blocker.
+- Stacked branches: before pushing, build each branch tip and run its tests; a test can use data that only a later
+  commit adds. Run each new test with at least 10 RNG seeds before pushing it.
 - CI, release, platform or build changes: run the real workflow (a fork counts) on the final revision, including
   failure paths, before opening or marking a PR ready.
 - On CI failure after an intentional behavior change, check stale expectations first. Isolate Git fixture
