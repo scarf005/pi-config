@@ -12,6 +12,9 @@ description: Run and wait on long jobs (test suites, builds, captures, workers, 
 - One lock file per shared resource serializes the group; the time limit excludes lock wait; the exit code is the
   job's, 1 on timeout. The memory limit is a measured or generous bound well under the machine's RAM, so a runaway
   job dies alone. Test data uses the smallest size that shows a missing bound, never huge sizes.
+- Start a unit that compiles with `--slice=bnwork-build.slice`. Units in that slice get CPU before other work. Run a
+  full test suite as its own unit in `bnwork.slice` under `<project>-suite.lock`, and do not hold the build lock for
+  it. Builds then do not wait behind the suite, and only one suite runs at a time.
 - Use a fresh log name per run. Watch with `systemctl --user list-units '<prefix>*'` and the log; do independent work
   meanwhile. While a repro, bisect, or red-green unit is still queued or running, do not report a confirmed root cause
   or fix: report only unit status, label any unrun hypothesis `unverified`, and never kill a running bisect unit to
