@@ -34,8 +34,7 @@ class NotifyTests(unittest.TestCase):
                 self.assertEqual(run.call_count, 1)
                 args = run.call_args.args[0]
                 self.assertEqual(args[1:3], ["--id", "/tmp/a b"])
-                titles = {"pi": "pi@/t/a b", "claude": "CC@/t/a b: 작업 완료",
-                          "codex": "cdx@/t/a b: 작업 완료"}
+                titles = {"pi": "pi@/t/a b", "claude": "CC@/t/a b", "codex": "cdx@/t/a b"}
                 self.assertEqual(args[-2], titles[provider])
                 self.assertEqual(args[-1], "검증 완료: $(never-run)")
 
@@ -46,6 +45,47 @@ class NotifyTests(unittest.TestCase):
                     run = self.invoke({"hook_event_name": "Stop", "cwd": cwd}, provider,
                                       argv_payload=provider == "pi")
                     self.assertIn(f"@{notify.short_path(cwd or os.getcwd())}", run.call_args.args[0][-2])
+
+    def test_shows_multiplexer_session_and_tab_in_title(self):
+        for provider, title in (("pi", "pi@/t/a b: bn:sort"), ("claude", "CC@/t/a b: bn:sort"),
+                                ("codex", "cdx@/t/a b: bn:sort")):
+            with self.subTest(provider=provider), \
+                    patch.object(notify, "multiplexer_label", return_value="bn:sort"):
+                run = self.invoke({"hook_event_name": "Stop", "cwd": "/tmp/a b"}, provider)
+                self.assertEqual(run.call_args.args[0][-2], title)
+
+    def label(self, env, stdout="", error=None):
+        result = notify.subprocess.CompletedProcess([], 0, stdout=stdout)
+        with patch.dict(os.environ, env, clear=True), \
+                patch.object(notify.subprocess, "run", return_value=result, side_effect=error) as run:
+            return notify.multiplexer_label(), run
+
+    def test_reads_zellij_tab_of_own_pane_not_focused_tab(self):
+        panes = [{"id": 3, "is_plugin": True, "tab_name": "plugin"},
+                 {"id": 3, "is_plugin": False, "tab_name": "sort"},
+                 {"id": 4, "is_plugin": False, "tab_name": "focused"}]
+        label, run = self.label({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "3",
+                                 "TMUX_PANE": "%1"}, json.dumps(panes))
+        self.assertEqual(label, "bn:sort")
+        self.assertEqual(run.call_args.args[0], ("zellij", "action", "list-panes", "--tab", "--json"))
+
+    def test_reads_tmux_session_and_window_of_own_pane(self):
+        label, run = self.label({"TMUX_PANE": "%7"}, "bn:sort\n")
+        self.assertEqual(label, "bn:sort")
+        self.assertEqual(run.call_args.args[0], ("tmux", "display-message", "-p", "-t", "%7", "#S:#W"))
+
+    def test_omits_label_outside_multiplexers_or_when_query_fails(self):
+        for env, stdout, error in (
+            ({}, "", None),
+            ({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "9"}, "[]", None),
+            ({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "9"}, "not json", None),
+            ({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "9"}, "", OSError),
+            ({"TMUX_PANE": "%7"}, "", notify.subprocess.TimeoutExpired("tmux", 2)),
+        ):
+            with self.subTest(env=env, stdout=stdout, error=error):
+                label, run = self.label(env, stdout, error)
+                self.assertEqual(label, "")
+                self.assertEqual(run.call_count, 0 if not env else 1)
 
     def test_short_path_matches_fish_prompt_pwd(self):
         home = str(Path.home())

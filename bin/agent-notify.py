@@ -18,6 +18,24 @@ def short_path(path):
     return "/".join([*(re.match(r"\.?[^.]?", part).group() for part in parents), last])
 
 
+def multiplexer_label():
+    """Return session:tab of the zellij or tmux pane running this hook, or "" outside both."""
+    def query(*command):
+        return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              timeout=2, check=True).stdout
+    try:
+        if pane := os.environ.get("ZELLIJ_PANE_ID"):
+            # Find the tab of this pane. The user can focus a different tab.
+            panes = json.loads(query("zellij", "action", "list-panes", "--tab", "--json"))
+            tab = next(p["tab_name"] for p in panes if not p["is_plugin"] and str(p["id"]) == pane)
+            return f"{os.environ['ZELLIJ_SESSION_NAME']}:{tab}"
+        if pane := os.environ.get("TMUX_PANE"):
+            return query("tmux", "display-message", "-p", "-t", pane, "#S:#W").strip()
+    except (OSError, subprocess.SubprocessError, ValueError, LookupError, StopIteration):
+        pass
+    return ""
+
+
 def main():
     # pi-subagent propagates this marker to Pi, Claude, and Codex children.
     if os.environ.get("PI_SUBAGENT_DEPTH", "0") != "0":
@@ -32,7 +50,8 @@ def main():
         return
     cwd = event.get("cwd") or os.getcwd()
     name = {"pi": "pi", "claude": "CC", "codex": "cdx"}[sys.argv[1]]
-    title = f"{name}@{short_path(cwd)}" + ("" if sys.argv[1] == "pi" else ": 작업 완료")
+    label = multiplexer_label()
+    title = f"{name}@{short_path(cwd)}" + (f": {label}" if label else "")
     message = event.get("last_assistant_message") or f"작업 완료: {Path(cwd).name}"
     try:
         subprocess.run(
