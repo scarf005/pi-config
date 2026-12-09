@@ -62,12 +62,21 @@ class NotifyTests(unittest.TestCase):
 
     def test_reads_zellij_tab_of_own_pane_not_focused_tab(self):
         panes = [{"id": 3, "is_plugin": True, "tab_name": "plugin"},
-                 {"id": 3, "is_plugin": False, "tab_name": "sort"},
+                 {"id": 3, "is_plugin": False, "tab_name": "sort", "title": "Sort pull requests"},
                  {"id": 4, "is_plugin": False, "tab_name": "focused"}]
         label, run = self.label({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "3",
                                  "TMUX_PANE": "%1"}, json.dumps(panes))
         self.assertEqual(label, "bn:sort")
         self.assertEqual(run.call_args.args[0], ("zellij", "action", "list-panes", "--tab", "--json"))
+
+    def test_reads_zellij_pane_title_when_tab_has_default_name(self):
+        # Zellij gives an unnamed tab the name "Tab #18". The user knows the tab by its pane title.
+        for tab_name, expected in (("Tab #18", "bn:sort"), ("Tab #18 old", "bn:Tab #18 old")):
+            with self.subTest(tab_name=tab_name):
+                panes = [{"id": 27, "is_plugin": False, "tab_name": tab_name, "title": "sort"}]
+                label, _ = self.label({"ZELLIJ_SESSION_NAME": "bn", "ZELLIJ_PANE_ID": "27"},
+                                      json.dumps(panes))
+                self.assertEqual(label, expected)
 
     def test_reads_tmux_session_and_window_of_own_pane(self):
         label, run = self.label({"TMUX_PANE": "%7"}, "bn:sort\n")

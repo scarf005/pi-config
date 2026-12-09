@@ -27,7 +27,9 @@ def multiplexer_label():
         if pane := os.environ.get("ZELLIJ_PANE_ID"):
             # Find the tab of this pane. The user can focus a different tab.
             panes = json.loads(query("zellij", "action", "list-panes", "--tab", "--json"))
-            tab = next(p["tab_name"] for p in panes if not p["is_plugin"] and str(p["id"]) == pane)
+            own = next(p for p in panes if not p["is_plugin"] and str(p["id"]) == pane)
+            # Use the pane title for a tab that still has zellij's default name "Tab #N".
+            tab = own["title"] if re.fullmatch(r"Tab #\d+", own["tab_name"]) else own["tab_name"]
             return f"{os.environ['ZELLIJ_SESSION_NAME']}:{tab}"
         if pane := os.environ.get("TMUX_PANE"):
             return query("tmux", "display-message", "-p", "-t", pane, "#S:#W").strip()
