@@ -24,6 +24,10 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   call. Reverts name the commits and the reason.
 - Bug fix with a reproducer: see the focused test fail on the unfixed code, then make it pass. Commit the test and
   the fix together. Split them only when really needed.
+- Before committing a fix and before accepting one in review, trace every caller of each changed function (for a
+  virtual method, the callers of the base method), including cancelled and interrupted paths, and say what each now
+  does. For a check over data relations (`cancels`, `prereqs`, flags), search the data for one-way entries and test
+  that direction. A test of the reported path alone does not prove the fix (BN hook `caller-audit`).
 - Every behavior a commit message claims needs a test in that commit. Pad Markdown table columns so they line up raw
   (`deno fmt --ext md -`; hook `md_table.py`).
 - Long-lived branch: write a diff budget (added lines, tests and tooling included, sized to the gain or defect) into
