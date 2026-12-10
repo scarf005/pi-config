@@ -19,6 +19,11 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=<socket> gamescopectl screenshot <path>`. Read `<socket>` from the
      run's log (`Running compositor on wayland display '<socket>'`): the user's own game may hold `gamescope-0`
      (hook `private_profile.py`).
+  4. Record video from the run's PipeWire node (`stream available on node ID: <n>` in its log):
+     `timeout -s INT <s> gst-launch-1.0 -e pipewiresrc path=<n> do-timestamp=true ! videoconvert ! videorate !
+     video/x-raw,framerate=30/1 ! vp8enc deadline=1 cpu-used=8 ! matroskamux ! filesink location=<out.mkv>`.
+  Java games ignore HOME: pass `-Duser.home=<profile>` (a ModTheSpire run with only `HOME=` overwrote the user's
+  mod list).
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
 - A CI capture is the last step: first run its driver locally on a local build until the frames show the scene and
   the expected before/after gap (size the scene from the benchmark times), then push once for the timed recording.
@@ -49,6 +54,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
 - Give every automated launch a private config and data profile (Cataclysm `--userdir X/ --configdir X/config/`, else
   `XDG_CONFIG_HOME`/`HOME`); a run must never read or rewrite the user's real settings.
 - When motion is what changed or what is judged (animation, gameplay, UI transitions), show it as an animation
-  (animated WebP) in PRs, reports and replies; stills only for static looks.
+  (animated WebP) in PRs, reports and replies; stills only for static looks. "Record" means a video recording of the
+  run, never a slideshow of screenshots. Static facts (tooltips, card text, tiers) go in separate screenshots, not
+  into the animation.
 - Capture only verified task windows, never unrelated desktop content. Save screenshots in the repository's
   `.screenshots/` (else the working directory's), in task-specific subfolders, and show relevant ones with paths.
