@@ -16,7 +16,10 @@ one more of them: same length, same lowercase short lines, numbered lists instea
   speedup (`perf: make waiting faster with fire nearby (up to 10x faster)`, hook `pr_writing.py`). Use `ci:` or
   `build:` for CI or build speedups (`ci: speed up macOS PR builds (up to 82x faster)`).
 - Why: the goal or the symptom, plus the link where it was found. `fixes #N` alone when the issue states the symptom.
-- How: what changed, as short imperatives. Link one example instead of explaining how something works.
+- How: the mechanism of the fix (which check, value or step the code or data now does differently), as short
+  imperatives. Never restate the title or the player-visible result there (`let flying vehicles autodrive again` is
+  the title, `check visible traps after the open air check` is How). Link one example instead of explaining how
+  something works.
 - Testing: one CI run link, `local tests pass`, a capture with a few words naming what it shows, or numbered steps a
   player can repeat. `wip` when manual testing is pending. Only checks that ran.
 - PRs that change gameplay, UI or game data show the behavior in Testing as an image (animated WebP for a sequence),
