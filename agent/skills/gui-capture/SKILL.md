@@ -29,8 +29,9 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   the expected before/after gap (size the scene from the benchmark times), then push once for the timed recording.
 - A perf capture is one animated WebP per benchmarked scene. It shows before and after side by side on the same
   task, with the in-game clock (give the character a watch) and a bar under each side that fills over the wait.
-  Never publish a bars-only animation or a `-before`/`-after` file pair. Use the pair only for fix PRs. Numbers go
-  in the table. Captions use player words, never where it ran (`fork CI`).
+  Never publish a bars-only animation or a `-before`/`-after` file pair. Use the pair only in a before/after table.
+  For 2 standalone images, publish one side-by-side WebP. Numbers go in the table. Captions use player words, never
+  where it ran (`fork CI`).
 - Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
   `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
   in-game, and check that its PID is gone before reporting.
