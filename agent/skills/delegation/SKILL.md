@@ -30,6 +30,8 @@ description: Rules for spawning subagents, writing their briefs, orchestrating p
   and acceptance checks; preflight input paths (see a file-writing call succeed before you send the brief that
   reads it, never in the same response). A controller continuation needs its exact execution command and
   scoped permissions. Inspect enforcement before claiming a reused guard supplies quotas or deadlines.
+- Review briefs state the problem and goals, never your design as the intended behavior, and ask first whether a
+  simpler design (fixing the cause instead of the symptom) exists before hunting bugs inside the current one.
 - Carry the global gates into every brief: `env -u WAYLAND_DISPLAY -u DISPLAY` for app launches, the script language
   rule in `local-environment`, `rg` instead of `grep`, `gio trash`/`tmp-rm` instead of `rm`. Inspect the child's executed commands
   before acceptance.
