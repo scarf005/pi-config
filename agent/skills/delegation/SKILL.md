@@ -5,6 +5,10 @@ description: Rules for spawning subagents, writing their briefs, orchestrating p
 
 # Delegation
 
+- In Codex, keep planning and acceptance with Astra. For an authorized Opus handoff, use Claude Code
+  (`claude -p --model opus`) in the assigned checkout. Give it a bounded implementation or independent review.
+  For read-only reviews restrict tools to `--tools "Read,Glob,Grep"`. Keep normal permissions and verify the diff.
+
 - Write subagent briefs and agent-to-agent messages in English (fewer tokens); only user-visible text is Korean.
 - When orchestrating lanes, the parent plans, dispatches, integrates and verifies; delegate investigation and fixes
   of new problems to a lane at once instead of debugging them in the parent while lanes sit idle. Direction comes

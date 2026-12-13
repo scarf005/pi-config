@@ -29,7 +29,7 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
   does. For a check over data relations (`cancels`, `prereqs`, flags), search the data for one-way entries and test
   that direction. A test of the reported path alone does not prove the fix (BN hook `caller-audit`).
 - Every behavior a commit message claims needs a test in that commit. Pad Markdown table columns so they line up raw
-  (`deno fmt --ext md -`; hook `md_table.py`).
+  (`deno fmt --ext md -`).
 - Long-lived branch: write a diff budget (added lines, tests and tooling included, sized to the gain or defect) into
   its goal before the first commit, report `git diff --shortstat <base>...` at each milestone, redesign when over.
   Put the budget in every lane brief and send over-budget results back. Keep features the branch does not need on a
@@ -77,3 +77,11 @@ description: Git commits, branches, worktrees, pushes, GitHub issues and pull re
 - On CI failure after an intentional behavior change, check stale expectations first. Isolate Git fixture
   subprocesses from inherited `GIT_*` variables and user config.
 - Treat `CHANGES_REQUESTED`, "still broken" and follow-up screenshots as a new bug report: reproduce the exact symptom.
+
+## Stacked PRs
+
+- Confirm splits above three PRs. Use `gh stack link|submit`. Check `gh api repos/<owner>/<repo> --jq .permissions`
+  and push with `--remote upstream` when permitted. Create PRs with validated bodies before linking. Never use
+  `gh stack link --open` on branches without PRs. For drafts, edit the body before marking ready.
+- For Cataclysm-BN commits that must remain separate on main, include `please rebase merge.` in the PR body.
+- Bound polling loops and use `gh run watch <id> --exit-status`.

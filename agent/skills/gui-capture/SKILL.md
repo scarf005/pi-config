@@ -12,8 +12,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
 - Runs that need frames: launch muted in headless gamescope.
   1. Run with `PULSE_SINK=agent_mute`. Create that one shared null sink only when it is missing
      (`pactl list short sinks | rg -q '\sagent_mute\s' || pactl load-module module-null-sink sink_name=agent_mute`)
-     and never unload it: a killed run skips its cleanup, so per-run sinks pile up in the desktop's output list
-     (hook `null_sink.py`). Sound only when asked. For SDL apps also set `SDL_AUDIODRIVER=dummy`: with only
+     and never unload it: a killed run skips its cleanup, so per-run sinks pile up in the desktop's output list.
+     Sound only when asked. For SDL apps also set `SDL_AUDIODRIVER=dummy`: with only
      `PULSE_SINK`, an SDL game picked PipeWire and played on the speakers.
   2. `gamescope --backend headless -W 1920 -H 1080 -w 1920 -h 1080 -- <cmd>`.
   3. Capture with `GAMESCOPE_WAYLAND_DISPLAY=<socket> gamescopectl screenshot <path>`. Read `<socket>` from the
@@ -37,8 +37,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   where it ran (`fork CI`).
 - A bug fix capture is two animated WebPs, one before and one after, in a before/after table. Never join them side by
   side.
-- Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
-  `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
+- Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>`.
+  Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
   in-game, and check that its PID is gone before reporting.
 - Turn a recording into a PR capture with `scripts/term-capture.py` (`--help` lists the options):
   1. `render <cast> <gif> --start S --end E`: cut launch and menus, keep only the gameplay the PR is about.

@@ -29,8 +29,8 @@ description: Run and wait on long jobs (test suites, builds, captures, workers, 
 - "Running" is not progress: past the expected duration, check output growth, CPU time and log lines; kill, fix and
   requeue a stalled job at once. Write down the expected end time of every wait and check the job yourself when it
   passes: a waiter that hangs sends no notification.
-- A waiter script exits non-zero on any command error, and every retry loop has an attempt or time limit (hook
-  `poll_bound.py`). Wait on a CI run with one `gh run watch <id> --exit-status`; check that `gh workflow run`
+- A waiter script exits non-zero on any command error, and every retry loop has an attempt or time limit.
+  Wait on a CI run with one `gh run watch <id> --exit-status`; check that `gh workflow run`
   succeeded before looking up its run. API rate-limit errors are shared across sessions and must end the script.
 - Change how jobs run (batching, serializing) only for a verified cause. For an unexplained infrastructure failure,
   rerun only the failed job.

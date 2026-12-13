@@ -6,14 +6,14 @@ description: Write or edit pull request templates, titles, and bodies, and exist
 # PR writing
 
 Read `references/samples.md` first. They are the user's own PR bodies. Write the new body as the user would write
-one more of them: same length, same lowercase short lines, numbered lists instead of paragraphs. The hook
-`pr_writing.py` denies a body with more than 120 words of prose.
+one more of them: same length, same lowercase short lines, numbered lists instead of paragraphs. Limit the body to
+120 words of prose.
 
 - Read the repository template, the diff and the validation results. Search related issues and PRs with `gh search`
   and link them; `close #N` goes first.
 - When the brief quotes the user's words, put them in the body as they are. Do not recast a goal as a problem.
 - Title: what the player or user gets, in their words, never the code mechanism; perf titles add the measured
-  speedup (`perf: make waiting faster with fire nearby (up to 10x faster)`, hook `pr_writing.py`). Use `ci:` or
+  speedup (`perf: make waiting faster with fire nearby (up to 10x faster)`). Use `ci:` or
   `build:` for CI or build speedups (`ci: speed up macOS PR builds (up to 82x faster)`).
 - Why: the goal or the symptom, plus the link where it was found. `fixes #N` alone when the issue states the symptom.
 - How: the mechanism of the fix (which check, value or step the code or data now does differently), as short
@@ -26,7 +26,7 @@ one more of them: same length, same lowercase short lines, numbered lists instea
   hosted as a GitHub attachment or on a fork branch `assets/<slug>`.
 - Performance PRs, merged or not, show the speedup in Testing as animated WebP: a before/after game screen recording
   for gains a player sees in game (`gui-capture`), one per benchmarked scene with a bar under each side, never a
-  bars-only animation. The before/after table gives the median of 5 rounds (hook `pr_writing.py`).
+  bars-only animation. The before/after table gives the median of 5 rounds.
 - Remove empty optional sections and `N/A`. Keep required checklists and disclosure footers once.
 - Editing an existing body: save it first, patch only what the brief asks, keep human prose, checklist state, media
   and generated blocks.
