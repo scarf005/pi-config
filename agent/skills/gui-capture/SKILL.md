@@ -20,8 +20,11 @@ description: Launch games and GUI apps off the live desktop and capture screensh
      run's log (`Running compositor on wayland display '<socket>'`): the user's own game may hold `gamescope-0`
      (hook `private_profile.py`).
   4. Record video from the run's PipeWire node (`stream available on node ID: <n>` in its log):
-     `timeout -s INT <s> gst-launch-1.0 -e pipewiresrc path=<n> do-timestamp=true ! videoconvert ! videorate !
-     video/x-raw,framerate=30/1 ! vp8enc deadline=1 cpu-used=8 ! matroskamux ! filesink location=<out.mkv>`.
+     `timeout -s INT <s> gst-launch-1.0 -e pipewiresrc path=<n> do-timestamp=true ! videoconvert ! videocrop
+     left=<l> right=<r> top=<t> bottom=<b> ! videorate ! video/x-raw,framerate=30/1 ! vp8enc deadline=1 cpu-used=8
+     target-bitrate=8000000 ! matroskamux ! filesink location=<out.mkv>`. Crop to the action while recording: the
+     default bitrate blurs 1080p tiles, and a slower encoder (`end-usage=cq`, 20 Mb/s) fell behind and cut the
+     recording short. Check the duration and a frame contact sheet before encoding.
   Java games ignore HOME: pass `-Duser.home=<profile>` (a ModTheSpire run with only `HOME=` overwrote the user's
   mod list).
   Not Xvfb: its OpenGL is software llvmpipe, gamescope's is hardware.
@@ -32,6 +35,8 @@ description: Launch games and GUI apps off the live desktop and capture screensh
   Never publish a bars-only animation or a `-before`/`-after` file pair. Use the pair only in a before/after table.
   For 2 standalone images, publish one side-by-side WebP. Numbers go in the table. Captions use player words, never
   where it ran (`fork CI`).
+- A bug fix capture is two animated WebPs, one before and one after, in a before/after table. Never join them side by
+  side.
 - Terminal games: record the curses build with `asciinema rec -c 'timeout -k 10s <limit> <cmd>' <file>` (hook
   `capture_timeout.py`). Closing its tmux pane leaves asciinema and the game running and holding VRAM; quit the game
   in-game, and check that its PID is gone before reporting.
